@@ -409,27 +409,33 @@ const DATA={
   projects:[
     { id:"telemetry", name:"Satellite Telemetry Anomaly & Mission Health Analytics", short:"Satellite Telemetry Anomaly",
       icon:"chart", status:"COMPLETED", cls:"done", modified:"—", kb:112,
-      objective:"Model spacecraft mission-health monitoring conditions end to end: produce realistic multi-parameter telemetry, detect abnormal operating patterns inside it, and present the result so it can be read as mission health rather than raw output.",
-      dataset:{ what:"Synthetic multi-parameter spacecraft telemetry, self-generated.",
-        rows:[["Source","Generated for this project — no flight data is used or claimed"],
-          ["Parameters","Temperature, voltage, battery state"],
-          ["Shape","Multi-parameter time series"],
-          ["Ground truth","Controlled anomaly injection — faults are placed deliberately, so detections can be checked against known events"]],
-        why:"Real telemetry with labelled faults is not publicly available at this scale. Generating it with injected anomalies is what makes the detection step verifiable at all." },
+      objective:"Build an end-to-end, reproducible analytics workflow for simulated spacecraft telemetry: detect injected anomalous behavior, evaluate frame- and event-level performance, and summarize telemetry quality and mission health in an interactive dashboard.",
+      dataset:{ what:"Deterministically generated multi-parameter telemetry for three simulated spacecraft (SAT-A, SAT-B and SAT-C), with controlled fault injection and known event labels.",
+        rows:[["Scope","14 simulated days at two-minute cadence"],
+          ["Volume","30,240 generated frames; 30,225 after cleaning"],
+          ["Ground truth","115 injected events across six anomaly types; 62 events in the held-out test period"],
+          ["Held-out test","10,800 frames from days 10–14; 14.57% labeled anomalous"],
+          ["Data limitation","Entirely synthetic; no operational or flight telemetry"]],
+        why:"Injected faults provide known labels for repeatable evaluation. Results measure performance on this simulator and should not be read as evidence of on-orbit performance." },
       methodology:[
-        ["Data generation","Multi-parameter telemetry synthesised with controlled anomaly injection to model mission-health monitoring conditions."],
-        ["Cleaning","Pandas/NumPy pass over the raw series before anything else touches it."],
-        ["Feature engineering","Time-series features derived for the detection stage."],
-        ["Statistical detection","Rolling statistics and control-limit methods as the baseline detector."],
-        ["ML detection","A machine learning detection approach run alongside the statistical baseline to flag abnormal operating patterns."],
-        ["Reporting","Power BI dashboard over the output to visualize telemetry trends and surface detected anomalies."]],
-      tools:["Python","Pandas","NumPy","Scikit-learn","Power BI","Time-Series Analysis","Anomaly Detection","Feature Engineering"],
+        ["Prepare","Validate and clean generated telemetry, then create causal time-series features and mode-aware baselines."],
+        ["Detect","Five core detectors: rolling z-score, control limits, mode-adaptive residual baseline, CUSUM and Isolation Forest. The ensemble alerts at three or more core votes or on a simulator-defined hard-limit breach; those limits are not spacecraft engineering limits. LOF and One-Class SVM are evaluated separately."],
+        ["Select thresholds","Use chronological validation data (days 8–9); refit on days 1–9, then evaluate the held-out test period (days 10–14) once."],
+        ["Evaluate","Report frame-level classification, false-positive rate, event detection, detection delay and event coverage; compare an author-defined sensitivity profile."],
+        ["Interpret","Coverage-aware mission-health summaries and a seven-page Streamlit/Plotly dashboard, including playback, investigation, model analysis and filtered data export."]],
+      tools:["Python","Pandas","NumPy","Scikit-learn","Streamlit","Plotly","PyArrow","Matplotlib","Seaborn","pytest"],
       results:[
-        "A reusable, staged Python pipeline — cleaning → feature engineering → anomaly detection — rather than a single notebook tied to one file.",
-        "Two detection paths running over the same series: statistical control limits, and a machine learning detector.",
-        "A Power BI dashboard where telemetry trends and flagged anomalies can be read for mission-health interpretation."],
-      resultsNote:"No accuracy, precision or recall figures are published here. The detectors were built and run against injected anomalies; putting a number on that would mean quoting a benchmark this project has not formally published, so it isn't quoted.",
-      viz:["pipeline","controlchart"], links:[] },
+        "Held-out results for the combined ensemble alert rule (at least 3 of 5 core votes OR a simulator-defined hard-limit breach): precision 90.7%, recall 69.8%, F1 0.789 and frame-level FPR 1.2%. These metrics include hard-limit overrides; the limits are simulator-defined, not spacecraft engineering thresholds.",
+        "Event view: all 62 held-out injected events had at least one detection; 96.8% were first flagged within five minutes; mean event coverage was 95.2%.",
+        "The system averaged 1.0 false incidents per spacecraft-day. Profile B sensitivity F1 was 0.695 versus 0.789 for profile A.",
+        "Project-defined mission-health score averaged 94.8 over 1,008 simulated spacecraft-hours; mean data coverage was 99.94%."],
+      resultsNote:"Evaluation uses generated telemetry with injected ground truth. Hard-limit overrides use simulator-defined bounds, not real spacecraft engineering limits. Profile B is an author-created sensitivity scenario, not independent or real-world validation. Metrics and split details are documented in the repository evaluation report.",
+      viz:["pipeline"],
+      screenshots:[
+        {src:"assets/telemetry/01_mission_overview.png",alt:"Mission overview dashboard with simulated fleet health and telemetry status",caption:"Mission overview — fleet-level health and telemetry status from the simulated run."},
+        {src:"assets/telemetry/10_data_explorer.png",alt:"Data Explorer showing telemetry filters, selection summaries and anomaly markers",caption:"Data Explorer — filtered telemetry with selection summaries and anomaly and alert markers."},
+        {src:"assets/telemetry/12_validation_robustness.png",alt:"Held-out test-period F1 robustness comparison for simulated Profiles A and B",caption:"Robustness check — held-out test-period F1 across simulated Profiles A and B; both profiles are author-created, so this is not real-world validation."}],
+      links:[{t:"GitHub repository",u:"https://github.com/AstitvaMishra1/satellite-telemetry-anomaly-analytics"}] },
     { id:"eo", name:"Earth Observation & Urban Expansion Analytics", short:"Earth Observation",
       icon:"globe", status:"IN PROGRESS", cls:"wip", modified:"—", kb:8,
       objective:"Analyse urban land-use change over time for a single city using public satellite imagery.",
@@ -998,21 +1004,17 @@ function vizPipeline(){
   const box=(x,y,w,h,t,s,f)=>'<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+(f||'#eaf1fb')+'" stroke="#4a7fc4"/>'+
     '<text x="'+(x+w/2)+'" y="'+(y+(s?17:h/2+4))+'" text-anchor="middle" font-family="Tahoma" font-size="10.5" fill="#123f7f">'+t+'</text>'+
     (s?'<text x="'+(x+w/2)+'" y="'+(y+31)+'" text-anchor="middle" font-family="Tahoma" font-size="9" fill="#5a6b85">'+s+'</text>':'')+'</g>';
-  const ar=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'H'+(x2-6)+'" stroke="#7d8ea3" stroke-width="1.4" marker-end="url(#ah)"/>';
-  return '<svg viewBox="0 0 690 210" style="width:100%;height:auto;min-width:560px" xmlns="http://www.w3.org/2000/svg">'+
+  const ar=(x1,y1,x2)=>'<path d="M'+x1+' '+y1+'H'+(x2-6)+'" stroke="#7d8ea3" stroke-width="1.4" marker-end="url(#ah)"/>';
+  return '<svg viewBox="0 0 690 190" style="width:100%;height:auto;min-width:560px" xmlns="http://www.w3.org/2000/svg">'+
   '<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0l6 3.5L0 7z" fill="#7d8ea3"/></marker></defs>'+
-  box(6,72,104,44,'Synthetic','telemetry','#fdf3e0')+ar(110,94,140)+
-  box(140,72,96,44,'Cleaning','Pandas / NumPy')+ar(236,94,266)+
-  box(266,72,110,44,'Feature','engineering')+
-  ar(376,94,404)+
-  '<path d="M390 94V38h14" stroke="#7d8ea3" stroke-width="1.4" fill="none" marker-end="url(#ah)"/>'+
-  '<path d="M390 94v56h14" stroke="#7d8ea3" stroke-width="1.4" fill="none" marker-end="url(#ah)"/>'+
-  box(404,16,132,44,'Control limits','rolling statistics','#e8f5e4')+
-  box(404,128,132,44,'ML detector','scikit-learn','#e8f5e4')+
-  '<path d="M536 38h20v50h10" stroke="#7d8ea3" stroke-width="1.4" fill="none"/>'+
-  '<path d="M536 150h20v-50h10" stroke="#7d8ea3" stroke-width="1.4" fill="none" marker-end="url(#ah)"/>'+
-  box(572,72,112,44,'Power BI','dashboard','#fdf3e0')+
-  '<text x="345" y="200" text-anchor="middle" font-family="Tahoma" font-size="9.5" fill="#7a7a7a">flagged anomalies are compared against the injected ground truth</text>'+
+  box(6,64,104,48,'Generated','3 simulated craft','#fdf3e0')+ar(110,88,128)+
+  box(128,64,104,48,'Clean &','causal features')+ar(232,88,250)+
+  box(250,64,112,48,'Tune thresholds','validation days 8–9')+ar(362,88,380)+
+  box(380,64,112,48,'5 core detectors','3 votes OR limit','#e8f5e4')+ar(492,88,510)+
+  box(510,64,84,48,'Held-out test','days 10–14')+ar(594,88,612)+
+  box(612,64,72,48,'Streamlit','Plotly','#fdf3e0')+
+  '<text x="345" y="146" text-anchor="middle" font-family="Tahoma" font-size="9.5" fill="#7a7a7a">Alert = ≥3 core votes OR simulator-defined hard-limit breach (not spacecraft engineering limits)</text>'+
+  '<text x="345" y="164" text-anchor="middle" font-family="Tahoma" font-size="9.5" fill="#7a7a7a">Refit through day 9; evaluate test once; LOF / One-Class SVM are outside the ensemble</text>'+
   '</svg>';
 }
 function vizControl(){
@@ -1038,7 +1040,7 @@ function vizControl(){
 }
 /* ================= DOCUMENT WINDOWS ================= */
 const H2=(t,i)=>'<h2>'+ic(i,'',14)+t+'</h2>';
-const DOCW=(inner,tools)=>'<div class="expwrap">'+
+const DOCW=(inner,tools,compact)=>'<div class="expwrap"'+(compact?' style="min-width:0"':'')+'>'+
   '<div class="menubar"><span data-m2="file">File</span><span data-m2="edit">Edit</span><span data-m2="view">View</span><span data-m2="help">Help</span></div>'+
   '<div class="tbar">'+(tools||'')+'</div>'+
   '<div class="pane"><div class="docpage"><div class="sheet"><div class="doc">'+inner+'</div></div></div></div></div>';
@@ -1056,6 +1058,8 @@ function copyText(t){try{navigator.clipboard.writeText(t)}catch(e){}
   say('Copied','The address is on your clipboard:\n\n'+t,'note');}
 function openCase(id){
   const p=DATA.projects.find(x=>x.id===id);if(!p)return;
+  const screenshots=(p.screenshots||[]).map((s,n)=>'<figure class="fig"><img src="'+esc(s.src)+'" alt="'+esc(s.alt)+'" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-width:100%"><figcaption><b>Fig. '+(n+1)+' — </b>'+esc(s.caption)+'</figcaption></figure>').join('');
+  const pipeline=p.viz.length?'<figure class="fig">'+vizPipeline()+'<figcaption><b>Workflow.</b> Synthetic data → cleaning and causal features → validation threshold selection → five core detectors → ensemble alert on at least 3 votes or a simulator-defined hard-limit breach → held-out test → Streamlit dashboard. Hard limits are not engineering thresholds.</figcaption></figure>':'';
   const inner='<h1>'+esc(p.name)+'</h1>'+
     '<div class="meta"><span class="badge '+p.cls+'">'+p.status+'</span><span>'+esc(DATA.name)+'</span><span>&middot;</span><span>'+esc(p.tools[0])+' &middot; '+esc(p.tools[1]||'')+'</span></div>'+
     H2('Objective','star')+'<p>'+esc(p.objective)+'</p>'+
@@ -1066,17 +1070,14 @@ function openCase(id){
     H2('Tools','exe')+chips(p.tools)+
     H2('Results','chart')+'<ul>'+p.results.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+
     (p.resultsNote?'<div class="note">'+ic('shield','',15)+'<div>'+esc(p.resultsNote)+'</div></div>':'')+
-    H2('Visualizations','img')+(p.viz.length?
-      '<figure class="fig">'+vizPipeline()+'<figcaption><b>Fig. 1 — Pipeline.</b> The stages this project actually runs, in order. Drawn from the project structure, not from output data.</figcaption></figure>'+
-      '<figure class="fig">'+vizControl()+'<figcaption><b>Fig. 2 — Control-limit method, schematic.</b> Illustrates how rolling statistics and control limits flag excursions. The series shown is drawn for explanation — it is not measured project output, and no detection rate is implied.</figcaption></figure>'
-      :'<p style="color:#666">None yet — the project is at the scoping stage, so there is nothing measured to plot.</p>')+
+    H2('Visualizations','img')+(pipeline+screenshots||'<p style="color:#666">None yet — the project is at the scoping stage, so there is nothing measured to plot.</p>')+
     H2('Links','net')+(p.links.length?p.links.map(l=>'<a class="xpbtn" data-do="url:'+l.u+'">'+esc(l.t)+'</a>').join(' ')
       :'<p style="color:#666;margin-bottom:10px">No public repository or demo link yet.</p>')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+
       '<a class="xpbtn" data-do="contact:">Ask about this project</a><a class="xpbtn" data-do="go:'+P_PROJECTS+'">Back to Projects</a></div>';
   openWin({id:'case-'+id,title:p.name+' — case_study.doc',icon:p.icon,w:820,h:580,
     html:DOCW(inner,dbtn('go:'+P_PROJECTS,'Projects','folder')+dbtn('resume:','Resume','pdf')+dbtn('contact:','Contact','mail')+
-      '<span style="margin-left:auto;color:#666" class="lbl">'+p.status+'</span>')});
+      '<span style="margin-left:auto;color:#666" class="lbl">'+p.status+'</span>',p.id==='telemetry')});
 }
 function openViz(id){
   const p=DATA.projects.find(x=>x.id===id);if(!p)return;
@@ -1134,12 +1135,13 @@ What pulled me toward space data wasn't the launch-photo version of it. It
 was the telemetry version. A spacecraft is largely a stream of numbers
 reporting on itself — temperature, voltage, battery state, over and over —
 and somewhere in that stream is the first quiet sign that something is
-drifting. Catching that sign early is a real analytics problem, so I built a
-project around it: generated multi-parameter telemetry with faults
-deliberately injected, went after them with rolling statistics and control
-limits, added a machine learning detector alongside that, and put the whole
-thing behind a Power BI dashboard so the output could be read instead of
-squinted at.
+drifting. I built a project around that problem using simulated telemetry
+with injected faults, a five-detector ensemble that alerts on a three-vote
+threshold or simulator-defined hard-limit breach, chronological validation,
+and event-level evaluation. The hard limits are not spacecraft engineering
+thresholds. A seven-page Streamlit and Plotly dashboard
+turns the outputs into fleet summaries, investigation views and filtered
+telemetry. The project also provides Power BI-ready CSV exports.
 
 Alongside that I'm running an independent study on large language models —
 how six different free-tier chatbots decide how much effort a prompt
@@ -1222,7 +1224,7 @@ function openSkills(){
       '<div><b style="font-size:12px">Skills (D:)</b><div style="color:#555;margin-top:2px">Used, not collected</div></div></div>'+
       '<div class="grp"><h5>General</h5><table class="props">'+rows+'</table></div>'+
       '<div class="grp"><h5>Where they are used</h5><p style="margin:0 0 10px;color:#333;line-height:1.7">'+
-      'Python, Pandas, NumPy, Scikit-learn and Power BI all appear in the telemetry project — generation, cleaning, feature engineering, detection and the dashboard. SQL/MySQL and Excel sit alongside them in coursework and analysis work.</p>'+
+      'Python, Pandas, NumPy and Scikit-learn support telemetry generation, cleaning, feature engineering and detection. Streamlit and Plotly power the interactive dashboard; Power BI-ready CSV exports support downstream reporting. SQL/MySQL and Excel sit alongside them in coursework and analysis work.</p>'+
       '<a class="xpbtn" data-do="proj:telemetry">See them used &rarr;</a></div></div>'});
 }
 function openEducation(){

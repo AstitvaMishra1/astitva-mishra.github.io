@@ -11,7 +11,7 @@ Run box and Recycle Bin.
 |---|---|
 | `index.html` | The entire site — HTML, CSS, JavaScript, all icons (inline SVG) and the resume PDF (embedded as a data URI). No dependencies, no build step. |
 | `Astitva_Mishra_Resume.pdf` | The resume, also available as a plain file. |
-| `.nojekyll` | Tells GitHub Pages to serve the files as-is. |
+| `assets/telemetry/` | Project screenshots used in the satellite telemetry case study. |
 
 ## Deploy to GitHub Pages
 
