@@ -425,7 +425,7 @@ const DATA={
         ["Detect","Five core detectors: rolling z-score, control limits, mode-adaptive residual baseline, CUSUM and Isolation Forest. The ensemble alerts at three or more core votes or on a simulator-defined hard-limit breach; those limits are not spacecraft engineering limits. LOF and One-Class SVM are evaluated separately."],
         ["Select thresholds","Use chronological validation data (days 8–9); refit on days 1–9, then evaluate the held-out test period (days 10–14) once."],
         ["Evaluate","Report frame-level classification, false-positive rate, event detection, detection delay and event coverage; compare an author-defined sensitivity profile."],
-        ["Replay","Compare alerts against injected faults in a React and Three.js viewer."],["Interpret","Coverage-aware mission-health summaries and a seven-page Streamlit/Plotly dashboard, including playback, investigation, model analysis and filtered data export."]],
+        ["Replay","Compare alerts against injected faults in a React and Three.js viewer."],["Interpret","Compare detector performance, inspect false alarms and review fleet health in Telemetry Atlas."]],
       tools:["Python","Pandas","NumPy","Scikit-learn","React","Three.js","Streamlit","Plotly","PyArrow","Matplotlib","Seaborn","pytest"],
       results:[
         "Held-out results for the combined ensemble alert rule (at least 3 of 5 core votes OR a simulator-defined hard-limit breach): precision 90.7%, recall 69.8%, F1 0.789 and frame-level FPR 1.2%. These metrics include hard-limit overrides; the limits are simulator-defined, not spacecraft engineering thresholds.",
@@ -435,9 +435,8 @@ const DATA={
       resultsNote:"Evaluation uses generated telemetry with injected ground truth. Hard-limit overrides use simulator-defined bounds, not real spacecraft engineering limits. Profile B is an author-created sensitivity scenario, not independent or real-world validation. Metrics and split details are documented in the repository evaluation report.",
       viz:["pipeline"],
       screenshots:[
-        {src:"assets/telemetry/01_mission_overview.png",alt:"Mission overview dashboard with simulated fleet health and telemetry status",caption:"Mission overview — fleet-level health and telemetry status from the simulated run."},
-        {src:"assets/telemetry/10_data_explorer.png",alt:"Data Explorer showing telemetry filters, selection summaries and anomaly markers",caption:"Data Explorer — filtered telemetry with selection summaries and anomaly and alert markers."},
-        {src:"assets/telemetry/12_validation_robustness.png",alt:"Held-out test-period F1 robustness comparison for simulated Profiles A and B",caption:"Robustness check — held-out test-period F1 across simulated Profiles A and B; both profiles are author-created, so this is not real-world validation."}],
+        {src:"assets/telemetry/atlas-replay.png",alt:"Telemetry Atlas orbital replay with an alert for SAT-A",caption:"Fleet replay — the timeline shows when the detectors raised an alert for SAT-A."},
+        {src:"assets/telemetry/atlas-detectors.png",alt:"Detector comparison table and precision versus recall plot",caption:"Detector performance — compare precision, recall and event coverage on the simulated test data."}],
       links:projectLinks("satellite-telemetry-anomaly-analytics","Open Telemetry Atlas") },
     { id:"eo", name:"Earth Observation & Urban Expansion Analytics", short:"Urban growth in Indore", icon:"globe", status:"COMPLETED", cls:"done", kb:8,
       objective:"How much of the apparent urban growth around Indore persists when the mapping assumptions change?",
@@ -452,6 +451,10 @@ const DATA={
       methodology:[["Analysis","Used 95% confidence intervals across 19 comparisons to test the effect of baseline choice."],["Dashboard","Built a 3D explorer for launch sites, failure modes and outcomes across periods."]],
       tools:["Python","Power BI","TypeScript","Three.js"],
       results:["The outright failure rate fell from 5.86% (27 of 461) in 2018–2021 to 3.18% (31 of 975) in 2022–2025.","The earlier 2014–2017 rate was 3.19%, almost identical to the latest period."],
+      screenshots:[
+        {src:"assets/launch/sites.png",alt:"Globe showing launch sites and the historical launch feed",caption:"Launch sites — each tower stacks attempts at one site, with failures marked in red."},
+        {src:"assets/launch/anatomy.png",alt:"Failure Anatomy view of the Falcon 9 rocket and its stages",caption:"Failure Anatomy — inspect the vehicle stages and recorded failure modes."},
+        {src:"assets/launch/baseline.png",alt:"Baseline Test comparing launch failure rates in two time periods",caption:"Baseline Test — compare the 2018–2021 and 2022–2025 failure rates, then explore other date ranges."}],
       viz:[],links:projectLinks("launch-analytics","Open Launch Analytics") },
     { id:"telltale", name:"Telltale — NISAR Surface Change Attribution", short:"Telltale", icon:"globe",status:"IN PROGRESS",cls:"wip",kb:4,
       objective:"My final-year project uses radar observations to identify when land surfaces change and assess likely causes.",
@@ -1009,7 +1012,7 @@ function vizPipeline(){
   box(250,64,112,48,'Tune thresholds','validation days 8–9')+ar(362,88,380)+
   box(380,64,112,48,'5 core detectors','3 votes OR limit','#e8f5e4')+ar(492,88,510)+
   box(510,64,84,48,'Held-out test','days 10–14')+ar(594,88,612)+
-  box(612,64,72,48,'Streamlit','Plotly','#fdf3e0')+
+  box(612,64,72,48,'Atlas','3D replay','#fdf3e0')+
   '<text x="345" y="146" text-anchor="middle" font-family="Tahoma" font-size="9.5" fill="#7a7a7a">Alert = ≥3 core votes OR simulator-defined hard-limit breach (not spacecraft engineering limits)</text>'+
   '<text x="345" y="164" text-anchor="middle" font-family="Tahoma" font-size="9.5" fill="#7a7a7a">Refit through day 9; evaluate test once; LOF / One-Class SVM are outside the ensemble</text>'+
   '</svg>';
@@ -1058,11 +1061,11 @@ function projectButtons(p){
 }
 function openCase(id){
   const p=DATA.projects.find(x=>x.id===id);if(!p)return;
-  const screenshots=(p.screenshots||[]).map((s,n)=>'<figure class="fig"><img src="'+esc(s.src)+'" alt="'+esc(s.alt)+'" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-width:100%"><figcaption><b>Fig. '+(n+1)+' — </b>'+esc(s.caption)+'</figcaption></figure>').join('');
-  const pipeline=p.viz.length?'<figure class="fig">'+vizPipeline()+'<figcaption><b>Workflow.</b> Synthetic data → cleaning and causal features → validation threshold selection → five core detectors → ensemble alert on at least 3 votes or a simulator-defined hard-limit breach → held-out test → Streamlit dashboard. Hard limits are not engineering thresholds.</figcaption></figure>':'';
+  const screenshots=(p.screenshots||[]).map((s,n)=>'<figure class="fig"><a href="'+esc(s.src)+'" target="_blank" rel="noopener" title="Open full-size screenshot"><img src="'+esc(s.src)+'" alt="'+esc(s.alt)+'" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-width:100%"></a><figcaption><b>Fig. '+(n+1)+' — </b>'+esc(s.caption)+'</figcaption></figure>');
+  const pipeline=p.viz.length?'<figure class="fig">'+vizPipeline()+'<figcaption><b>Workflow.</b> Synthetic data → cleaning and causal features → validation threshold selection → five core detectors → ensemble alert on at least 3 votes or a simulator-defined hard-limit breach → held-out test → Telemetry Atlas replay. Hard limits are not engineering thresholds.</figcaption></figure>':'';
   const inner='<h1>'+esc(p.name)+'</h1>'+
     projectButtons(p)+'<div class="meta"><span class="badge '+p.cls+'">'+p.status+'</span><span>'+esc(DATA.name)+'</span><span>&middot;</span><span>'+esc(p.tools[0])+' &middot; '+esc(p.tools[1]||'')+'</span></div>'+
-    H2('Objective','star')+'<p>'+esc(p.objective)+'</p>'+
+    (screenshots.length?H2('Website preview','img')+screenshots[0]:'')+H2('Objective','star')+'<p>'+esc(p.objective)+'</p>'+
     H2('Dataset','drive')+'<p>'+esc(p.dataset.what)+'</p>'+
     '<table class="props">'+p.dataset.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+
     (p.dataset.why?'<div class="note">'+ic('help','',15)+'<div>'+esc(p.dataset.why)+'</div></div>':'')+
@@ -1070,7 +1073,8 @@ function openCase(id){
     H2('Tools','exe')+chips(p.tools)+
     H2(p.cls==='done'?'Results':'Planned validation','chart')+'<ul>'+p.results.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+
     (p.resultsNote?'<div class="note">'+ic('shield','',15)+'<div>'+esc(p.resultsNote)+'</div></div>':'')+
-    (pipeline||screenshots?H2('Visualizations','img')+pipeline+screenshots:'')+
+    (screenshots.length>1?H2('Inside the dashboard','img')+screenshots.slice(1).join(''):'')+
+    (pipeline?H2('Workflow','img')+pipeline:'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+
       '<a class="xpbtn" data-do="contact:">Ask about this project</a><a class="xpbtn" data-do="go:'+P_PROJECTS+'">Back to Projects</a></div>';
   openWin({id:'case-'+id,title:p.name+' — case_study.doc',icon:p.icon,w:820,h:580,
