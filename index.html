@@ -359,12 +359,8 @@ table.props td:first-child{width:132px;color:#333;font-weight:bold}
   .dlg{width:100%;border-radius:8px 8px 0 0}
 }
 @media (max-width:380px){.v-icons .f{width:50%}}
-.impact{border:1px solid #829dc1;background:white;margin-bottom:14px}
-.impact h3,.activity-title{margin:0;background:linear-gradient(#eef5ff,#d4e4fa);color:#18447b;font:bold 12px Tahoma;padding:7px 10px}
-.impact button{display:grid;grid-template-columns:126px 1fr 12px;text-align:left;align-items:center;gap:10px;border:0;border-top:1px solid #dae5f3;background:white;width:100%;font:12px/1.45 Tahoma;color:#23384d;padding:8px 10px;cursor:pointer}
-.impact button:hover,.impact button:focus-visible,.commit:hover{background:#edf5ff}
-.impact strong{font:bold 16px Tahoma;color:#144a98}
-.impact small{display:block;font:11px Tahoma;color:#456382;margin-top:2px}
+.activity-title{margin:0;background:linear-gradient(#eef5ff,#d4e4fa);color:#18447b;font:bold 12px Tahoma;padding:7px 10px}
+.commit:hover{background:#edf5ff}
 .ghfeed{font:12px/1.5 Tahoma;color:#243649;overflow-wrap:anywhere}
 .ghfeed a{color:#124d9f}
 .ghfeed header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;background:#ece9d8}
@@ -374,7 +370,7 @@ table.props td:first-child{width:132px;color:#333;font-weight:bold}
 .commit{display:grid;grid-template-columns:86px 1fr 55px;gap:10px;padding:9px;border-top:1px solid #dfe6ee;text-decoration:none}
 .commit time,.commit code{color:#47586b}
 .commit:hover span{text-decoration:underline}
-@media(max-width:540px){.impact button{grid-template-columns:1fr;gap:4px}.impact button i,.commit code{display:none}.commit{grid-template-columns:78px 1fr}}
+@media(max-width:540px){.commit code{display:none}.commit{grid-template-columns:78px 1fr}}
 </style>
 </head>
 <body>
@@ -745,6 +741,7 @@ const N=o=>Object.assign({type:'file',icon:'txt',kind:'Text Document',size:1,mod
 function projFolder(p){
   const files=[N({name:'case_study.doc',icon:p.icon,kind:'Project Case Study',size:p.kb,open:'proj:'+p.id,
       desc:'Objective, dataset, methodology, results'})];
+  if(p.cls==='done')files.push(N({name:'results.txt',icon:'txt',kind:'Text Document',size:1,open:'results:'+p.id,desc:'Key findings and limitations'}));
   if(p.viz.length)files.push(N({name:'method_diagram.svg',icon:'img',kind:'Diagram (schematic)',size:14,open:'viz:'+p.id,
       desc:'Pipeline and detection schematics'}));
   files.push(N({name:'tools_used.txt',icon:'txt',kind:'Text Document',size:1,open:'tools:'+p.id,desc:p.tools.slice(0,3).join(', ')+'…'}));
@@ -1065,7 +1062,7 @@ const dbtn=(a,t,i)=>'<div class="tbtn keep" data-do="'+a+'">'+ic(i,'',16)+'<span
 function openDoc(key,node){
   if(!key)return;
   const i=key.indexOf(':'),c=i<0?key:key.slice(0,i),v=i<0?'':key.slice(i+1);
-  ({proj:openCase,viz:openViz,tools:openTools,scope:openScope,rec:openRec,cert:openCert,
+  ({proj:openCase,viz:openViz,tools:id=>openProjectNote(id),results:id=>openProjectNote(id,true),scope:openScope,rec:openRec,cert:openCert,
     paper:openPaper,about:openAbout,resume:openResume,contact:openContact,skills:openSkills,
     education:openEducation,welcome:openWelcome,activity:openActivity,go:p=>openExplorer(p),url:u=>open(u,'_blank','noopener'),sound:()=>SND.toggle(),
     mail:m=>{location.href='mailto:'+m},copy:copyText,display:openDisplay}[c]||(()=>{}))(v);
@@ -1106,11 +1103,11 @@ function openViz(id){
       '<figure class="fig">'+vizControl()+'<figcaption><b>Control-limit detection.</b> Illustrative series; circled points show what an excursion looks like to the detector.</figcaption></figure>',
       dbtn('proj:'+id,'Open case study','chart'))});
 }
-function openTools(id){
+function openProjectNote(id,results=false){
   const p=DATA.projects.find(x=>x.id===id);if(!p)return;
-  const t='tools_used.txt  —  '+p.name+'\n'+'='.repeat(60)+'\n\n'+p.tools.map(x=>'  * '+x).join('\n')+
+  const t=results ? [p.name,p.dataset.what,...p.results,p.resultsNote].filter(Boolean).join('\n\n') : 'tools_used.txt  —  '+p.name+'\n'+'='.repeat(60)+'\n\n'+p.tools.map(x=>'  * '+x).join('\n')+
     '\n\nStatus: '+p.status+'\n\nSee the case study for methods and project status.\n';
-  openWin({id:'tools-'+id,title:'tools_used.txt - Notepad',icon:'note',w:560,h:420,
+  openWin({id:(results?'results-':'tools-')+id,title:(results?'results':'tools_used')+'.txt - Notepad',icon:'note',w:560,h:420,
     html:'<div class="expwrap"><div class="menubar"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div><pre class="notepad">'+esc(t)+'</pre></div>'});
 }
 function openScope(which){
@@ -1151,7 +1148,7 @@ them first. My current research asks what happens when real ESA telemetry
 looks unusual but the spacecraft is operating normally.
 
 I also mapped urban growth around Indore and compared failure rates across
-6,927 orbital launches. In both projects, changing the baseline changed
+orbital launches. In both projects, changing the baseline changed
 how I interpreted the results.
 
 For my final-year project, Telltale, I'm using NISAR radar data to explore
@@ -1333,15 +1330,6 @@ const publicProjects=[
     ]
   }
 ];
-function projectImpact(){
-  const results=[
-    ['telemetry','62 of 62','Telemetry Atlas','The ensemble detected every simulated test event and flagged 96.8% within 15 minutes.'],
-    ['launch','5.86% → 3.18%','Launch Analytics','The failure rate fell from 2018–21 to 2022–25, returning to nearly the 2014–17 rate of 3.19%. The study covers 6,927 orbital attempts.'],
-    ['eo','39.5%','Indore urban growth','Of the pixels initially marked as newly built, 39.5% kept that label across all five mapping scenarios.']
-  ];
-  return '<section class="impact"><h3>Project impact</h3>'+results.map(([id,value,name,detail])=>
-    '<button type="button" data-do="proj:'+id+'"><strong>'+value+'<small>'+name+'</small></strong><span>'+detail+'</span><i aria-hidden="true">›</i></button>').join('')+'</section>';
-}
 function openActivity(){
   openWin({id:'activity',title:'GitHub Activity — AstitvaMishra1',icon:'net',w:715,h:570,
     html:'<div class="pane ghfeed"><header><a class="xpbtn" href="'+DATA.links.github+'" target="_blank" rel="noopener">GitHub profile</a><span role="status"></span><button class="xpbtn" type="button">Refresh</button></header><div class="history"></div></div>',
@@ -1391,16 +1379,16 @@ function openActivity(){
 function openWelcome(){
   const d=DATA,btn=(a,t,s,i)=>'<a class="xpbtn" data-do="'+a+'" style="min-width:0;display:flex;gap:8px;align-items:center;padding:8px 10px;text-align:left">'+
     ic(i,'',22)+'<span><b>'+t+'</b><br><span style="color:#666">'+s+'</span></span></a>';
-  openWin({id:'welcome',title:'Start Here — Astitva Mishra',icon:'star',w:740,h:650,
+  openWin({id:'welcome',title:'Start Here — Astitva Mishra',icon:'star',w:700,h:520,
     html:'<div class="pane" style="background:#ece9d8;padding:0">'+
     '<div style="background:linear-gradient(to bottom,#1868d4,#1a6ed8 70%,#0f4fae);color:#fff;padding:14px 18px;display:flex;gap:14px;align-items:center;border-bottom:2px solid #e8a33d">'+
       '<div style="width:46px;height:46px;border-radius:5px;border:2px solid #fff;background:linear-gradient(#f6d3a0,#d99b52);display:flex;align-items:center;justify-content:center;font:bold 18px Tahoma;color:#7a3c07">AM</div>'+
       '<div><div style="font:bold 15px Tahoma;text-shadow:1px 1px 2px rgba(0,0,0,.4)">'+esc(d.name)+'</div>'+
       '<div style="font-size:11px;opacity:.92;margin-top:2px">'+esc(d.title)+' &nbsp;&middot;&nbsp; '+esc(d.location)+'</div></div></div>'+
     '<div style="padding:14px 18px">'+
-      '<p style="margin:0 0 14px;font-size:12px;line-height:1.62;max-width:64ch">'+esc(d.summary)+'</p>'+projectImpact()+
+      '<p style="margin:0 0 10px;font-size:12px;line-height:1.5">'+esc(d.summary)+'</p>'+
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:8px;margin-bottom:14px">'+
-        btn('go:'+P_PROJECTS,'Projects','4 — 3 completed, 1 in progress','folder')+
+        btn('go:'+P_PROJECTS,'Projects','Case studies and results','folder')+
         btn('paper:','Research','ESA telemetry study, in preparation','research')+
         btn('resume:','Resume','the source of truth','pdf')+
         btn('skills:','Skills','Python, SQL, Pandas, Power BI','drive')+
@@ -1415,7 +1403,6 @@ function openWelcome(){
       '<tr><td>Strongest work</td><td><a data-do="proj:telemetry" style="color:#215dc6;text-decoration:underline;cursor:pointer">Satellite Telemetry Anomaly &amp; Mission Health Analytics</a> — completed</td></tr>'+
       '<tr><td>Final-year project</td><td><a data-do="proj:telltale">Telltale</a> — in progress, expected April 2027</td></tr>'+
       '</table></div>'+
-      '<p style="margin:0;color:#666;font-size:11px">Select a result above to open its case study.</p>'+
     '</div></div>'});
 }
 /* ================= DESKTOP ICONS ================= */
