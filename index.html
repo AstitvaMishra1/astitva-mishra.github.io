@@ -359,6 +359,22 @@ table.props td:first-child{width:132px;color:#333;font-weight:bold}
   .dlg{width:100%;border-radius:8px 8px 0 0}
 }
 @media (max-width:380px){.v-icons .f{width:50%}}
+.impact{border:1px solid #829dc1;background:white;margin-bottom:14px}
+.impact h3,.activity-title{margin:0;background:linear-gradient(#eef5ff,#d4e4fa);color:#18447b;font:bold 12px Tahoma;padding:7px 10px}
+.impact button{display:grid;grid-template-columns:126px 1fr 12px;text-align:left;align-items:center;gap:10px;border:0;border-top:1px solid #dae5f3;background:white;width:100%;font:12px/1.45 Tahoma;color:#23384d;padding:8px 10px;cursor:pointer}
+.impact button:hover,.impact button:focus-visible,.commit:hover{background:#edf5ff}
+.impact strong{font:bold 16px Tahoma;color:#144a98}
+.impact small{display:block;font:11px Tahoma;color:#456382;margin-top:2px}
+.ghfeed{font:12px/1.5 Tahoma;color:#243649;overflow-wrap:anywhere}
+.ghfeed a{color:#124d9f}
+.ghfeed header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;background:#ece9d8}
+.ghfeed header span{flex:1;min-width:130px}
+.ghfeed section{margin:12px;border:1px solid #9bb3d3}
+.activity-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.commit{display:grid;grid-template-columns:86px 1fr 55px;gap:10px;padding:9px;border-top:1px solid #dfe6ee;text-decoration:none}
+.commit time,.commit code{color:#47586b}
+.commit:hover span{text-decoration:underline}
+@media(max-width:540px){.impact button{grid-template-columns:1fr;gap:4px}.impact button i,.commit code{display:none}.commit{grid-template-columns:78px 1fr}}
 </style>
 </head>
 <body>
@@ -401,7 +417,7 @@ const DATA={
   email:"astitvamishra05@gmail.com",
   phone:"+91 9310227114",
   location:"Tekanpur, Madhya Pradesh, India",
-  links:{ linkedin:"", github:"https://github.com/AstitvaMishra1" },   /* <-- paste your URLs here */
+  links:{ linkedin:"https://www.linkedin.com/in/astitva-mishra-7a7a4a431/", github:"https://github.com/AstitvaMishra1" },   /* <-- paste your URLs here */
   summary:"Computer Science undergraduate (B.Tech, expected 2027) focused on aerospace analytics and Earth observation. I build Python tools to detect spacecraft anomalies, map urban growth and compare launch failure rates.",
   education:{school:"Rustamji Institute of Technology",degree:"B.Tech, Computer Science and Engineering (CSE)",
     years:"2023 – 2027 (Expected 06/2027)",cgpa:"7.36",sgpa:"8.00"},
@@ -1051,7 +1067,7 @@ function openDoc(key,node){
   const i=key.indexOf(':'),c=i<0?key:key.slice(0,i),v=i<0?'':key.slice(i+1);
   ({proj:openCase,viz:openViz,tools:openTools,scope:openScope,rec:openRec,cert:openCert,
     paper:openPaper,about:openAbout,resume:openResume,contact:openContact,skills:openSkills,
-    education:openEducation,welcome:openWelcome,go:p=>openExplorer(p),url:u=>open(u,'_blank','noopener'),sound:()=>SND.toggle(),
+    education:openEducation,welcome:openWelcome,activity:openActivity,go:p=>openExplorer(p),url:u=>open(u,'_blank','noopener'),sound:()=>SND.toggle(),
     mail:m=>{location.href='mailto:'+m},copy:copyText,display:openDisplay}[c]||(()=>{}))(v);
 }
 function copyText(t){try{navigator.clipboard.writeText(t)}catch(e){}
@@ -1190,8 +1206,8 @@ function openContact(){
     '<div style="padding:16px 18px">'+
       '<div class="grp"><h5>Contact details</h5><table style="width:100%;border-collapse:collapse;font-size:11.5px">'+
         row('E-mail',d.email,'mail:'+d.email)+row('Phone',d.phone,'copy:'+d.phone)+
-        row('LinkedIn',L.linkedin,'url:'+L.linkedin,'not linked yet')+
-        row('GitHub',L.github,'url:'+L.github,'not linked yet')+
+        row('LinkedIn','Astitva Mishra','url:'+L.linkedin,'not linked yet')+
+        row('GitHub','AstitvaMishra1','url:'+L.github,'not linked yet')+
         '<tr><td style="color:#333;font-weight:bold;padding:5px 8px">Location</td><td style="padding:5px 8px">'+esc(d.location)+'</td></tr>'+
       '</table></div>'+
       '<div class="grp"><h5>Message</h5><p style="margin:0 0 10px;font-size:11.5px;line-height:1.7">'+
@@ -1250,7 +1266,7 @@ function openDisplay(){
       '<tr><td>Wallpaper</td><td>Bliss, approximately, in CSS gradients</td></tr>'+
       '<tr><td>Resolution</td><td><span id="res">—</span></td></tr>'+
       '<tr><td>Engine</td><td>HTML, CSS and vanilla JavaScript — no frameworks</td></tr>'+
-      '<tr><td>External files</td><td>None. One page, no dependencies.</td></tr></table></div>'+
+      '<tr><td>External files</td><td>Project screenshots and public GitHub activity.</td></tr></table></div>'+
       '<div class="grp"><h5>Sound</h5><p style="margin:0 0 10px;color:#333">System sounds are synthesised in the browser — there are no audio files to download.</p>'+
       '<a class="xpbtn" data-do="sound:">Toggle system sounds</a></div></div>',
     init:()=>{const r=$('#res');if(r)r.textContent=innerWidth+' × '+innerHeight+' pixels'}});
@@ -1259,26 +1275,138 @@ function aboutBox(){
   dialog({title:'About Astitva\u2019s Desktop',icon:'flag',html:
     '<div style="display:flex;gap:14px"><span>'+ic('flag','',38)+'</span><div style="font-size:11.5px;line-height:1.75">'+
     '<b>Astitva\u2019s XP Desktop</b><br>Version 2.0 &middot; built in HTML, CSS and vanilla JavaScript.<br><br>'+
-    'Every project, skill and date on this machine comes from one resume. Nothing here is padded, and no result is claimed that has not been produced.<br><br>'+
+    'Project summaries draw on my resume and public repositories. GitHub Activity checks recent commits.<br><br>'+
     '<span style="color:#666">Tip: try Start &rarr; Run, or right-click the desktop.</span></div></div>'});
+}
+const publicProjects=[
+  {
+    "repo": "satellite-telemetry-anomaly-analytics",
+    "name": "Telemetry Atlas",
+    "saved": [
+      {
+        "id": "efe3c75dc5213ec493a177a7df1fa1730c98156c",
+        "date": "2026-12-27T16:08:50Z",
+        "title": "Release v4.0.0: immersive ASCII Telemetry Atlas explorer and GitHub Pages deploy"
+      },
+      {
+        "id": "23465d486dcbed7c3d4ffa482064128aa5bbcd88",
+        "date": "2026-12-15T14:11:23Z",
+        "title": "Correct ensemble evaluation reporting"
+      },
+      {
+        "id": "7bf03e623a712d046824b1846e154a6502d36a22",
+        "date": "2026-12-15T12:26:35Z",
+        "title": "Correct README verification details"
+      }
+    ]
+  },
+  {
+    "repo": "launch-analytics",
+    "name": "Launch Analytics",
+    "saved": [
+      {
+        "id": "604b3419053d8b81cc86e4f5f0e2fd8dd798bdc8",
+        "date": "2026-12-27T15:54:53Z",
+        "title": "LaunchAnalytics: orbital launch study, Power BI source and interactive console"
+      }
+    ]
+  },
+  {
+    "repo": "astitva-mishra.github.io",
+    "name": "Portfolio",
+    "saved": [
+      {
+        "id": "71e2cd2d2bbe9e37e7f430260f2a6b1e848655f2",
+        "date": "2026-12-29T05:11:48Z",
+        "title": "Show current Telemetry Atlas and Launch Analytics screenshots with full-size links"
+      },
+      {
+        "id": "8c458b87a5a8a05dac73d5666480880e9153db3f",
+        "date": "2026-12-29T05:06:55Z",
+        "title": "Integrate resume and project updates with published telemetry gallery"
+      },
+      {
+        "id": "cdc9150d1f8d5be9ed8e48b3134c0f40025e635c",
+        "date": "2026-12-29T05:04:17Z",
+        "title": "Refresh resume, three completed analytics studies, Telltale and ESA research"
+      }
+    ]
+  }
+];
+function projectImpact(){
+  const results=[
+    ['telemetry','62 of 62','Telemetry Atlas','The ensemble detected every simulated test event and flagged 96.8% within 15 minutes.'],
+    ['launch','5.86% → 3.18%','Launch Analytics','The failure rate fell from 2018–21 to 2022–25, returning to nearly the 2014–17 rate of 3.19%. The study covers 6,927 orbital attempts.'],
+    ['eo','39.5%','Indore urban growth','Of the pixels initially marked as newly built, 39.5% kept that label across all five mapping scenarios.']
+  ];
+  return '<section class="impact"><h3>Project impact</h3>'+results.map(([id,value,name,detail])=>
+    '<button type="button" data-do="proj:'+id+'"><strong>'+value+'<small>'+name+'</small></strong><span>'+detail+'</span><i aria-hidden="true">›</i></button>').join('')+'</section>';
+}
+function openActivity(){
+  openWin({id:'activity',title:'GitHub Activity — AstitvaMishra1',icon:'net',w:715,h:570,
+    html:'<div class="pane ghfeed"><header><a class="xpbtn" href="'+DATA.links.github+'" target="_blank" rel="noopener">GitHub profile</a><span role="status"></span><button class="xpbtn" type="button">Refresh</button></header><div class="history"></div></div>',
+    init(w,body){
+      const area=body.querySelector('.history'),status=body.querySelector('[role=status]'),refresh=body.querySelector('button');
+      const format=date=>new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      const key='githubHistoryV1';
+      function render(groups){
+        area.innerHTML=groups.map(({repo,name,rows,source})=>{
+          const url=DATA.links.github+'/'+repo;
+          return '<section><div class="activity-title"><a target="_blank" rel="noopener" href="'+url+'">'+esc(name)+'</a><span>'+esc(source)+'</span></div>'+
+            rows.map(c=>'<a class="commit" target="_blank" rel="noopener" href="'+url+'/commit/'+encodeURIComponent(c.id)+'"><time>'+format(c.date)+'</time><span>'+esc(c.title)+'</span><code>'+esc(c.id.slice(0,7))+'</code></a>').join('')+'</section>';
+        }).join('');
+      }
+      async function load(force){
+        refresh.disabled=true;
+        const now=Date.now(),cache=store.get(key,{})||{};
+        const groups=publicProjects.map(p=>{
+          const hit=cache[p.repo];
+          return {...p,rows:hit?.rows||p.saved,source:hit?'Saved '+format(hit.time):'Snapshot · 29 Dec 2026'};
+        });
+        render(groups);
+        status.textContent='Checking public commits…';
+        let failures=0;
+        await Promise.all(groups.map(async g=>{
+          if(!force && now-cache[g.repo]?.time<300000)return;
+          const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),8000);
+          try{
+            const res=await fetch('https://api.github.com/repos/AstitvaMishra1/'+g.repo+'/commits?per_page=3',{signal:ctrl.signal,cache:'no-store'});
+            if(!res.ok)throw Error();
+            const data=await res.json();
+            if(!data.length)throw Error();
+            g.rows=data.map(c=>({id:c.sha,date:c.commit.committer.date,title:c.commit.message.split('\n')[0]}));
+            cache[g.repo]={rows:g.rows,time:now};
+            g.source='Checked '+format(now);
+          }catch{failures++}finally{clearTimeout(timeout)}
+        }));
+        store.set(key,cache);
+        render(groups);
+        status.textContent=failures?'GitHub unavailable for some projects. Showing saved commits.':'Latest commits on each default branch';
+        refresh.disabled=false;
+      }
+      refresh.onclick=()=>load(true);
+      load(false);
+    }});
 }
 function openWelcome(){
   const d=DATA,btn=(a,t,s,i)=>'<a class="xpbtn" data-do="'+a+'" style="min-width:0;display:flex;gap:8px;align-items:center;padding:8px 10px;text-align:left">'+
     ic(i,'',22)+'<span><b>'+t+'</b><br><span style="color:#666">'+s+'</span></span></a>';
-  openWin({id:'welcome',title:'Start Here — Astitva Mishra',icon:'star',w:700,h:520,
+  openWin({id:'welcome',title:'Start Here — Astitva Mishra',icon:'star',w:740,h:650,
     html:'<div class="pane" style="background:#ece9d8;padding:0">'+
     '<div style="background:linear-gradient(to bottom,#1868d4,#1a6ed8 70%,#0f4fae);color:#fff;padding:14px 18px;display:flex;gap:14px;align-items:center;border-bottom:2px solid #e8a33d">'+
       '<div style="width:46px;height:46px;border-radius:5px;border:2px solid #fff;background:linear-gradient(#f6d3a0,#d99b52);display:flex;align-items:center;justify-content:center;font:bold 18px Tahoma;color:#7a3c07">AM</div>'+
       '<div><div style="font:bold 15px Tahoma;text-shadow:1px 1px 2px rgba(0,0,0,.4)">'+esc(d.name)+'</div>'+
       '<div style="font-size:11px;opacity:.92;margin-top:2px">'+esc(d.title)+' &nbsp;&middot;&nbsp; '+esc(d.location)+'</div></div></div>'+
     '<div style="padding:14px 18px">'+
-      '<p style="margin:0 0 14px;font-size:12px;line-height:1.62;max-width:64ch">'+esc(d.summary)+'</p>'+
+      '<p style="margin:0 0 14px;font-size:12px;line-height:1.62;max-width:64ch">'+esc(d.summary)+'</p>'+projectImpact()+
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:8px;margin-bottom:14px">'+
         btn('go:'+P_PROJECTS,'Projects','4 — 3 completed, 1 in progress','folder')+
         btn('paper:','Research','ESA telemetry study, in preparation','research')+
         btn('resume:','Resume','the source of truth','pdf')+
         btn('skills:','Skills','Python, SQL, Pandas, Power BI','drive')+
-        btn('contact:','Contact','e-mail, phone, links','mail')+
+        btn('activity:','GitHub Activity','Recent commits','net')+
+        btn('url:'+d.links.linkedin,'LinkedIn','Astitva Mishra','user')+
+        btn('contact:','Contact','Email and phone','mail')+
         btn('about:','About Astitva','in his own words','note')+
       '</div>'+
       '<div class="grp"><h5>At a glance</h5><table class="props">'+
@@ -1287,7 +1415,7 @@ function openWelcome(){
       '<tr><td>Strongest work</td><td><a data-do="proj:telemetry" style="color:#215dc6;text-decoration:underline;cursor:pointer">Satellite Telemetry Anomaly &amp; Mission Health Analytics</a> — completed</td></tr>'+
       '<tr><td>Final-year project</td><td><a data-do="proj:telltale">Telltale</a> — in progress, expected April 2027</td></tr>'+
       '</table></div>'+
-      '<p style="margin:0;color:#666;font-size:11px">Everything on this desktop comes from the resume. Nothing is invented — including the parts that say &ldquo;not finished yet&rdquo;.</p>'+
+      '<p style="margin:0;color:#666;font-size:11px">Select a result above to open its case study.</p>'+
     '</div></div>'});
 }
 /* ================= DESKTOP ICONS ================= */
@@ -1430,7 +1558,7 @@ function buildStart(){
         buttons:[{l:'Stay',d:1},{l:'Log Off',run:()=>showLogin()}]})}
   });
   const ap=$('#allprog'),fly=$('#flyout');
-  const progs=[{d:'proj:telemetry',n:'Satellite Telemetry Analytics',i:'chart'},
+  const progs=[{d:'activity:',n:'GitHub Activity',i:'net'},{d:'proj:telemetry',n:'Satellite Telemetry Analytics',i:'chart'},
     {d:'viz:telemetry',n:'Method Diagram Viewer',i:'img'},
     {d:'paper:',n:'ESA Telemetry Study',i:'research'},
     {d:'about:',n:'Notepad — about_me.txt',i:'note'},
